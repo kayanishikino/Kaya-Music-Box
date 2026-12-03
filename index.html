@@ -63,9 +63,11 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 <div class="grid">
 
 <style>
-.player{padding:24px;position:sticky;top:16px;grid-row:1 / span 2;display:flex;flex-direction:column;justify-content:center;min-height:max(620px,calc(100vh - 160px));align-self:stretch}
+.player{padding:24px;position:sticky;top:16px;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:max(620px,calc(100vh - 160px));align-self:stretch}
+.pbody{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:18px 6px 6px}
+.pbody .bar{margin-top:0}.pbody .ctrls,.pbody .vol{margin-top:0;margin-bottom:0}
 @media(max-width:860px){.player{position:static;grid-row:auto;min-height:0;display:block;align-self:start}}
-.deck{position:relative;aspect-ratio:1;width:100%;max-width:clamp(280px,calc(100vh - 520px),380px);margin:0 auto 22px;flex:none;border-radius:24px;background:radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 11px 11px/22px 22px,var(--pink2);box-shadow:inset 0 -6px 0 #f0c24f;display:grid;place-items:center}
+.deck{position:relative;aspect-ratio:1;width:100%;max-width:clamp(280px,calc(100vh - 500px),400px);margin:6px auto 0;flex:none;border-radius:24px;background:radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 11px 11px/22px 22px,var(--pink2);box-shadow:inset 0 -6px 0 #f0c24f;display:grid;place-items:center}
 .rec{width:82%;aspect-ratio:1;border-radius:50%;position:relative;
  background:repeating-radial-gradient(circle,#2a1620 0 2px,#3a1f2c 2px 4px);box-shadow:0 8px 18px #0004,inset 0 0 0 3px #1a0c13;
  animation:spin 3.2s linear infinite;animation-play-state:paused}
@@ -88,7 +90,7 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 .playing .eq{display:flex}@keyframes eq{0%,100%{height:4px}50%{height:14px}}
 .bar{margin:18px 0 4px;height:12px;border-radius:9px;background:var(--pink2);cursor:pointer;position:relative;touch-action:none}
 .bar div{height:100%;width:0;border-radius:9px;background:var(--pink)}
-.bar div::after{content:"";position:absolute;box-sizing:border-box;width:22px;height:22px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21s-8.5-5.3-10.6-10.3C-.2 6.6 2.6 2 6.7 2c2.3 0 4 1.3 5.3 3.1C13.3 3.3 15 2 17.3 2c4.1 0 6.9 4.6 5.3 8.7C20.5 15.7 12 21 12 21z' fill='%239F1130' stroke='%23FFFBF4' stroke-width='2.2'/%3E%3C/svg%3E") center/contain no-repeat;border:0;width:26px;height:24px;filter:drop-shadow(0 2px 2px #9F113055);top:50%;left:var(--p,0%);transform:translate(-50%,-50%)}
+.bar div::after{content:"";position:absolute;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--pink);box-shadow:0 2px 4px #9F113040;top:50%;left:var(--p,0%);transform:translate(-50%,-50%)}
 .times{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:800;font-variant-numeric:tabular-nums}
 .ctrls{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0 10px}
 .ib{width:46px;height:46px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--soft);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .15s}
@@ -107,9 +109,12 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
   <div class="rec"><div class="label" id="label"></div></div>
   <div class="arm" aria-hidden="true"><i></i><b></b><u></u></div>
  </div>
+ <div class="pbody">
  <div class="np"><h2 id="npT">Pick a song ♪</h2><p id="npA">Tap any song in the list to start</p><p class="st"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="npS" aria-live="polite"></span></p></div>
+ <div class="prog">
  <div class="bar" id="bar" role="slider" aria-label="Seek" tabindex="0"><div id="fill"></div></div>
  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+ </div>
  <div class="ctrls">
   <button class="ib" id="shuf" aria-label="Shuffle" title="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-2.3 3-1.3-1.7L13 6h4zM3 6h4l9 12h1v-3l4 4-4 4v-3h-2L6 8H3zm0 10h3l1.7-2.2 1.3 1.7L7 18H3z"/></svg></button>
   <button class="ib" id="prev" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
@@ -118,6 +123,7 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
   <button class="ib" id="rep" aria-label="Repeat this song" title="Repeat this song" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
  </div>
  <div class="vol"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" title="Volume"></div>
+ </div>
 </section>
 
 <style>
