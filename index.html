@@ -37,17 +37,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
 <style>
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 48px}
-header{display:flex;align-items:center;gap:12px;margin:-6px 0 18px;flex-wrap:wrap}
-header h1{font:600 clamp(30px,4.6vw,46px)/1.05 Fredoka,sans-serif;margin:0;color:var(--pink);display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,16px);flex-wrap:wrap}
-header h1 img{display:block;width:clamp(190px,26vw,300px);height:auto;filter:drop-shadow(0 4px 0 #c56c0733);animation:bob 4s ease-in-out infinite}
-header h1 span{margin-bottom:.32em}
-@keyframes bob{50%{transform:translateY(-4px) rotate(-1deg)}}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+header h1{font:600 clamp(30px,4.6vw,46px)/1.05 Fredoka,sans-serif;margin:0;text-wrap:balance;color:var(--pink)}
 header h1 span{color:#FFFBF4;text-shadow:0 2px 0 #c56c0766,0 0 16px #c56c0740;position:relative;white-space:nowrap}
 header h1 span::after{content:"✦";position:absolute;right:-.62em;top:-.32em;font-size:.48em;color:#FFFBF4;text-shadow:0 1px 0 #c56c0766;animation:twinkle 2.4s ease-in-out infinite}
 header h1 span::before{content:"";position:absolute;left:2%;right:2%;bottom:-.14em;height:.22em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 4q5-4 10 0t10 0 10 0 10 0' fill='none' stroke='%23FFFBF4' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center/1.1em 100%;filter:drop-shadow(0 1px 0 #c56c0766)}
 @keyframes twinkle{50%{transform:scale(.7) rotate(25deg);opacity:.7}}
 header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
-@media(max-width:600px){header h1{font-size:clamp(22px,7vw,30px);flex-wrap:nowrap}header h1 img{width:52vw;max-width:230px}header h1 span::after{right:-.5em}}
+@media(max-width:600px){header h1{font-size:30px}}
 .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{position:relative;background:var(--card);border-radius:28px;box-shadow:var(--shadow);border:2px solid var(--line)}
@@ -55,7 +52,7 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 </style>
 <div class="wrap">
 <header>
- <h1><img src="img/logo.webp" alt="Kaya Melon Nishikino" width="900" height="464"><span>Music Box</span></h1>
+ <h1>Kaya's <span>Music Box</span></h1>
 </header>
 <div class="grid">
 
