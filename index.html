@@ -258,7 +258,7 @@ function demoTune(seed){const sr=22050,len=14,n=sr*len,data=new Int16Array(n),sc
 
 function load(i,autoplay=true){
  const s=songs[i];if(!s)return;cur=i;
- if(!s.src&&demo)s.src=demoTune(s.title);
+ s.try=0;s.failed=false;if(s.srcs&&s.srcs.length)s.src=s.srcs[0];else if(demo&&!s.src)s.src=demoTune(s.title);
  if(!s.src){$('npT').textContent=s.title;$('npA').textContent=s.artist;$('npS').textContent='No audio file for this song yet';render();return}
  au.src=s.src;$('npT').textContent=s.title;$('npA').textContent=s.artist;$('label').innerHTML=cover(s);
  document.title=`♪ ${s.title} — Kaya's Music`;
@@ -291,7 +291,9 @@ au.addEventListener('loadedmetadata',()=>$('dur').textContent=fmt(au.duration));
 au.addEventListener('play',()=>{$('player').classList.add('playing');$('pIcon').innerHTML='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';$('play').setAttribute('aria-label','Pause');render();status()});
 au.addEventListener('pause',()=>{$('player').classList.remove('playing');$('pIcon').innerHTML='<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label','Play');render();status()});
 au.addEventListener('ended',()=>repeat?(au.currentTime=0,au.play()):step(1));
-au.addEventListener('error',()=>{if(au.src)$('npS').textContent="This song couldn't load. Check it's shared as 'anyone with the link' in Drive."});
+au.addEventListener('error',()=>{const s=songs[cur];if(!au.src||!s)return;
+ if(s.srcs&&s.try<s.srcs.length-1){s.try++;s.src=s.srcs[s.try];$('npS').textContent='Trying another source…';au.src=s.src;au.play().catch(()=>{});return}
+ s.failed=true;$('npS').textContent="This song couldn't load from GitHub or Google Drive."});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code=='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}});
 
 
@@ -303,7 +305,7 @@ $('mPlay').onclick=toggle;$('mNext').onclick=()=>step(1);
 $('mini').addEventListener('click',e=>{if(!e.target.closest('button'))$('player').scrollIntoView({behavior:'smooth',block:'start'})});
 function status(){const s=songs[cur];if(!s)return;
  const pos=view.findIndex(x=>songs.indexOf(x)==cur);
- $('npS').textContent=(au.paused?'Paused':'Now playing')+(pos>=0?` · ${pos+1} of ${view.length}`:'');
+ $('npS').textContent=s.failed?"This song couldn't load from GitHub or Google Drive.":(au.paused?'Paused':'Now playing')+(pos>=0?` · ${pos+1} of ${view.length}`:'');
  $('mT').textContent=s.title;$('mA').textContent=s.artist;$('mArt').innerHTML=cover(s);
  const icon=au.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';$('mIcon').innerHTML=icon;$('mPlay').setAttribute('aria-label',au.paused?'Play':'Pause');syncMini()}
 au.addEventListener('waiting',()=>{$('npS').textContent='Loading…'});
@@ -355,13 +357,22 @@ if(ms){const on=(a,f)=>{try{ms.setActionHandler(a,f)}catch{}};
  requestAnimationFrame(frame);
 }
 
+// Where each song can be streamed from, tried in order until one plays:
+// 1) the original kaya.music site (songs 1-213), 2) Google Drive.
+const GH_SONGS='https://kayanishikino.github.io/kaya.music/songs/';
+function sourcesFor(s,num){const out=[];
+ if(s.audio)out.push(audioUrl(s.audio));
+ if(num&&+num<=213)out.push(GH_SONGS+encodeURIComponent(`song (${num}).mp3`));
+ const id=(s.drive_file_id||DRIVE_IDS[num]||'').trim();
+ if(id)out.push(`https://drive.usercontent.google.com/download?id=${id}&export=download`,`https://drive.google.com/uc?export=download&id=${id}`);
+ return out}
 function ready(list){
  songs=list.map(s=>{
   const num=(s['song_#']||s.song||s.number||'').replace(/\D/g,'');
   const artist=s.artist||'Kaya Nishikino';
   return {num,title:s.title||(num?`Song ${num}`:''),artist,
    type:(s.type||(/ x /i.test(artist)?'duet':artist!='Kaya Nishikino'?'group':'solo')).toLowerCase(),
-   d:parseDate(s.release_date||s.date),src:(()=>{const id=(s.drive_file_id||DRIVE_IDS[num]||'').trim();return id?`https://drive.google.com/uc?export=download&id=${id}`:audioUrl(s.audio||'')})(),cover:s.cover||s.cover_link||s.cover_art||''}
+   d:parseDate(s.release_date||s.date),srcs:sourcesFor(s,num),src:'',cover:s.cover||s.cover_link||s.cover_art||''}
  }).filter(s=>s.title);
  $('sort').value=store.get('km-s','az');au.volume=+store.get('km-v',0.8);$('vol').value=au.volume;
  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==filt));
