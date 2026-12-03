@@ -63,8 +63,8 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 <div class="grid">
 
 <style>
-.player{padding:24px;position:sticky;top:16px}
-@media(max-width:860px){.player{position:static}}
+.player{padding:24px;position:sticky;top:16px;grid-row:1 / span 2}
+@media(max-width:860px){.player{position:static;grid-row:auto}}
 .deck{position:relative;aspect-ratio:1;max-width:300px;margin:0 auto 18px;border-radius:24px;background:radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 11px 11px/22px 22px,var(--pink2);box-shadow:inset 0 -6px 0 #f0c24f;display:grid;place-items:center}
 .rec{width:82%;aspect-ratio:1;border-radius:50%;position:relative;
  background:repeating-radial-gradient(circle,#2a1620 0 2px,#3a1f2c 2px 4px);box-shadow:0 8px 18px #0004,inset 0 0 0 3px #1a0c13;
@@ -160,6 +160,37 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
 @media(max-width:600px){.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;flex-wrap:nowrap}.chip{padding:0 6px;font-size:15px}}
 @media(max-width:520px){.row{gap:10px;padding-inline:12px}.n{display:none}.disc{width:38px;height:38px}.thumb{width:44px;height:44px}.side .d{display:none}}
 </style>
+<style>
+.disc-card{padding:20px 20px 18px}
+.dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 4px 14px}
+.dhead h2{font:600 24px/1.1 Fredoka,sans-serif;margin:0;color:var(--pink)}
+.dhead h2 b{color:#e8a33c;font-weight:600}
+.dhead p{margin:-4px 0 0;color:var(--soft);font-size:14px;font-weight:800;order:3;flex-basis:100%}
+.mixbtn{margin-left:auto}
+.mixbtn{height:42px;border:0;border-radius:21px;padding:0 18px 0 14px;background:var(--pink);color:var(--onpink);font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 var(--pinkdk);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.mixbtn svg{width:16px;height:16px;fill:currentColor}.mixbtn:hover{transform:translateY(-2px)}.mixbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkdk)}
+.picks{display:grid;grid-template-columns:repeat(5,minmax(106px,1fr));gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 8px;margin:0 -4px;scrollbar-width:thin}
+.pick{min-width:0;scroll-snap-align:start;border:2px solid var(--line);background:var(--bg);border-radius:20px;padding:14px 12px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.pick:hover{transform:translateY(-3px) rotate(-1deg)}
+.pick .disc{width:56px;height:56px;margin-bottom:4px}
+.pick.spin .disc{animation:spin 2.6s linear infinite}
+.pick.cur{border-color:var(--pink);background:#fff3f0}
+.pick b{font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.pick span.a{font-size:13px;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pick .no{position:absolute;top:8px;left:10px;font:600 15px Fredoka,sans-serif;color:#e8a33c}
+.mixnote{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--pink2);border-radius:16px;padding:8px 8px 8px 14px;margin-bottom:10px;font-weight:800;font-size:14px}
+.mixnote.on{display:flex}
+.mixnote button{flex:none;border:0;background:var(--card);border-radius:14px;height:34px;padding:0 12px;font-weight:800;cursor:pointer}
+@media(max-width:600px){.picks{grid-template-columns:repeat(5,132px)}.dhead h2{font-size:21px}.mixbtn{width:100%;justify-content:center}}
+</style>
+<section class="card disc-card" aria-label="Discover daily">
+ <div class="dhead">
+  <h2><b>✦</b> Discover daily</h2>
+  <p id="dWhen">Today's 5 picks</p>
+  <button class="mixbtn" id="mixPlay" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play today's mix</button>
+ </div>
+ <div class="picks" id="picks"></div>
+</section>
 <section class="card lib" aria-label="Song library">
  <div class="tools">
   <label class="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 015.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1110 3zm0 2a5 5 0 100 10 5 5 0 000-10z"/></svg>
@@ -179,6 +210,7 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
     </select></label>
   </div>
  </div>
+ <div class="mixnote" id="mixNote"><span>✦ Showing today's mix</span><button type="button" id="mixExit">Show all</button></div>
  <div class="list" id="list"></div>
  <p class="note" id="note"></p>
 </section>
@@ -257,16 +289,19 @@ const cover=s=>s.cover?`<img src="${esc(imgUrl(s.cover))}" alt="" loading="lazy"
 
 function render(){
  const q=$('q').value.trim().toLowerCase(), sort=$('sort').value;
- view=songs.filter(s=>(filt=='all'||kind(s)==filt)&&(!q||(s.title+' '+s.artist+' #'+(s.num||'')).toLowerCase().includes(q)));
+ const match=s=>!q||(s.title+' '+s.artist+' #'+(s.num||'')).toLowerCase().includes(q);
+ view=filt=='today'?today.filter(match):songs.filter(s=>(filt=='all'||kind(s)==filt)&&match(s));
+ $('mixNote').classList.toggle('on',filt=='today');
  const by={az:(a,b)=>a.title.localeCompare(b.title),za:(a,b)=>b.title.localeCompare(a.title),
   new:(a,b)=>(!a.d)-(!b.d)||(b.d-a.d)||a.title.localeCompare(b.title),old:(a,b)=>(!a.d)-(!b.d)||(a.d-b.d)||a.title.localeCompare(b.title),
   artist:(a,b)=>a.artist.localeCompare(b.artist)||a.title.localeCompare(b.title)}[sort];
- view.sort(by);
+ if(filt!='today')view.sort(by);
  $('list').innerHTML=view.length?view.map((s,i)=>`<button class="row${songs.indexOf(s)==cur?' cur':''}${songs.indexOf(s)==cur&&!au.paused?' spin':''}" data-i="${songs.indexOf(s)}">
   <span class="n">${songs.indexOf(s)==cur&&!au.paused?'♪':i+1}</span>${s.cover?`<span class="thumb">${cover(s)}</span>`:'<span class="disc" aria-hidden="true"></span>'}
   <span class="meta"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></span>
   <span class="side"><span class="pill${isGroup(s)?' g':''}">${isGroup(s)?(/duet/i.test(s.type)?'Duet':/group/i.test(s.type)?'Group':'Collab'):'Solo'}</span><br><span class="d">${esc(fmtDate(s.d))}</span></span></button>`).join('')
   :`<div class="empty">No songs match “${esc(q)}”.<br>Try a different word, or tap All.</div>`;
+ renderPicks();
 }
 
 // Demo tunes: tiny melodies made right in the browser so the preview can play
@@ -391,6 +426,33 @@ function sourcesFor(s,num){const out=[];
  const id=(s.drive_file_id||DRIVE_IDS[num]||'').trim();
  if(id)out.push(`https://drive.usercontent.google.com/download?id=${id}&export=download`,`https://drive.google.com/uc?export=download&id=${id}`);
  return out}
+
+// ---- Discover daily: 5 picks that change at local midnight, the same for everyone that day
+let today=[];
+function dayKey(d=new Date()){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+function pickToday(){
+ let seed=[...dayKey()].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);
+ const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+ const named=songs.filter(s=>s.num&&!/^Song \d+$/.test(s.title)&&s.srcs&&s.srcs.length);
+ const pool=(named.length>=15?named:songs.filter(s=>s.srcs&&s.srcs.length)).slice().sort((a,b)=>a.num-b.num);
+ const out=[];while(out.length<Math.min(5,pool.length)){const s=pool[Math.floor(rnd()*pool.length)];if(!out.includes(s))out.push(s)}
+ today=out;
+}
+function renderPicks(){
+ if(!$('picks'))return;
+ $('picks').innerHTML=today.map((s,i)=>{const k=songs.indexOf(s),on=k==cur;
+  return `<button class="pick${on?' cur':''}${on&&!au.paused?' spin':''}" data-i="${k}" type="button"><span class="no">${i+1}</span><span class="disc" aria-hidden="true"></span><b>${esc(s.title)}</b><span class="a">${esc(s.artist)}</span><span class="pill${isGroup(s)?' g':''}">${kind(s)=='duet'?'Duet':kind(s)=='group'?'Group':'Solo'}</span></button>`}).join('');
+}
+function countdown(){
+ const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),ms=mid-now;
+ const hh=Math.floor(ms/3600000),mm=Math.floor(ms/60000)%60;
+ $('dWhen').textContent=`${now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})} · new picks in ${hh?hh+'h ':''}${mm}m`;
+ if(today.length&&dayKey()!==today.day){pickToday();today.day=dayKey();render()}
+}
+$('picks').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const i=+b.dataset.i;i==cur&&au.src?toggle():load(i)});
+$('mixPlay').onclick=()=>{filt='today';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));$('q').value='';render();if(today[0])load(songs.indexOf(today[0]))};
+$('mixExit').onclick=()=>{filt='all';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f=='all'));render()};
+
 function ready(list){
  songs=list.map(s=>{
   const num=(s['song_#']||s.song||s.number||'').replace(/\D/g,'');
@@ -399,6 +461,7 @@ function ready(list){
    type:(s.type||(/ x /i.test(artist)?'duet':artist!='Kaya Nishikino'?'group':'solo')).toLowerCase(),
    d:parseDate(s.release_date||s.date),srcs:sourcesFor(s,num),src:'',cover:s.cover||s.cover_link||s.cover_art||''}
  }).filter(s=>s.title);
+ pickToday();today.day=dayKey();countdown();setInterval(countdown,30000);
  $('sort').value=store.get('km-s','az');au.volume=+store.get('km-v',0.8);$('vol').value=au.volume;
  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==filt));
  render();
