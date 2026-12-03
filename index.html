@@ -7,6 +7,12 @@
 <link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="theme-color" content="#FFD769">
+<meta name="description" content="Listen to Kaya Nishikino's songs: solos, duets and group songs.">
+<meta property="og:title" content="Kaya's Music Box">
+<meta property="og:description" content="Listen to Kaya Nishikino's songs: solos, duets and group songs.">
+<meta property="og:image" content="https://kayanishikino.github.io/Kaya-Music-Box/img/kaya.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -65,9 +71,9 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
  animation:spin 3.2s linear infinite;animation-play-state:paused}
 .rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(130deg,#fff3 0 18%,transparent 34% 66%,#fff2 82%)}
 .playing .rec{animation-play-state:running}
-.label{position:absolute;inset:31%;border-radius:50%;overflow:hidden;background:radial-gradient(circle,transparent 0 38%,#0002 39% 40%,transparent 41%),var(--pink);display:grid;place-items:center;border:3px solid #fff8}
+.label{position:absolute;inset:27%;border-radius:50%;overflow:hidden;background:url(img/kaya-label.webp) 50% 30%/cover,var(--pink);display:grid;place-items:center;border:3px solid #FFFBF4;box-shadow:0 0 0 2px #9F1130}
 .label img,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.label::after{content:"";position:absolute;width:30%;aspect-ratio:24/22;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21s-8.5-5.3-10.6-10.3C-.2 6.6 2.6 2 6.7 2c2.3 0 4 1.3 5.3 3.1C13.3 3.3 15 2 17.3 2c4.1 0 6.9 4.6 5.3 8.7C20.5 15.7 12 21 12 21z' fill='%23FFFBF4'/%3E%3C/svg%3E") center/contain no-repeat}
+.label::after{content:none}
 .arm{position:absolute;top:8%;right:7%;width:26%;height:62%;transform-origin:78% 10%;transform:rotate(-24deg);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 .playing .arm{transform:rotate(2deg)}
 .arm i{position:absolute;right:12%;top:0;width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--pink)}
@@ -281,7 +287,7 @@ function load(i,autoplay=true){
  if(!s.src){$('npT').textContent=s.title;$('npA').textContent=s.artist;$('npS').textContent='No audio file for this song yet';render();return}
  au.src=s.src;$('npT').textContent=s.title;$('npA').textContent=s.artist;$('label').innerHTML=s.cover?cover(s):'';
  document.title=`♪ ${s.title} · Kaya's Music Box`;
- if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:new URL(s.cover?imgUrl(s.cover):'img/artwork.png',location.href).href,sizes:'512x512',type:'image/png'}]})}catch{}
+ if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:new URL(s.cover?imgUrl(s.cover):'img/kaya.jpg',location.href).href,sizes:'512x512',type:s.cover?undefined:'image/jpeg'}]})}catch{}
  if(autoplay)au.play().catch(()=>{});render();status();
 }
 function step(dir){
