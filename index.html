@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaya's Music Player</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sweet, warm, tidy: Kaya's own golden music box
+   IDEA: a record player; the record spins with the cover as its label
+   PICTURE: the turntable card with live record, tonearm and controls
+   COLOUR and TYPE: light only; honey-yellow ground, cream cards, cocoa text, berry red buttons (from Kaya's original player); Fredoka + Nunito
+   LAYOUT: player left / library right on wide screens; stacked on phones with a mini player pinned to the bottom */
+:root{color-scheme:light;
+ --bg1:light-dark(#FFD769,#1c1414);--bg2:light-dark(#FFFBD2,#2a1e1c);
+ --bg:light-dark(#fff8e6,#2a201e);--card:light-dark(#FFFBF4,#342725);--ink:light-dark(#382D2D,#fff4e3);
+ --soft:light-dark(#6e5a52,#d8c3b4);--pink:light-dark(#9F1130,#ff7a8f);--pinkdk:light-dark(#6f0b21,#c94a60);--onpink:light-dark(#FFFBF4,#2a0b12);
+ --pink2:light-dark(#FED76B,#5a4320);--rose:light-dark(#d75a6b,#ff9aa8);
+ --mint:light-dark(#b41e36,#FED76B);--line:light-dark(#f1dfb8,#4a3733);--shadow:light-dark(0 6px 24px #c56c0734,0 10px 30px #0007)}
+:root,:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:linear-gradient(var(--bg1),var(--bg2)) fixed;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+header h1{font:600 clamp(30px,4.6vw,46px)/1.05 Fredoka,sans-serif;margin:0;text-wrap:balance}
+header h1 span{color:#FFFBF4;text-shadow:0 2px 0 #c56c0766,0 0 16px #c56c0740}
+header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
+@media(max-width:600px){header h1{font-size:30px}}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:28px;box-shadow:var(--shadow);border:2px solid var(--line)}
+</style>
+<div class="wrap">
+<header>
+ <h1>Kaya's <span>Music Box</span></h1>
+</header>
+<div class="grid">
+
+<style>
+.player{padding:24px;position:sticky;top:16px}
+@media(max-width:860px){.player{position:static}}
+.deck{position:relative;aspect-ratio:1;max-width:300px;margin:0 auto 18px;border-radius:24px;background:var(--pink2);display:grid;place-items:center}
+.rec{width:82%;aspect-ratio:1;border-radius:50%;position:relative;
+ background:repeating-radial-gradient(circle,#2a1620 0 2px,#3a1f2c 2px 4px);box-shadow:0 8px 18px #0004,inset 0 0 0 3px #1a0c13;
+ animation:spin 3.2s linear infinite;animation-play-state:paused}
+.rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(130deg,#fff3 0 18%,transparent 34% 66%,#fff2 82%)}
+.playing .rec{animation-play-state:running}
+.label{position:absolute;inset:31%;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:3px solid #fff8}
+.label img,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.label::after{content:"";position:absolute;width:10%;aspect-ratio:1;border-radius:50%;background:#FFFBF4}
+.arm{position:absolute;top:8%;right:7%;width:26%;height:62%;transform-origin:78% 10%;transform:rotate(-24deg);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.playing .arm{transform:rotate(2deg)}
+.arm i{position:absolute;right:12%;top:0;width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--pink)}
+.arm b{position:absolute;right:calc(12% + 8px);top:14px;width:6px;height:80%;background:var(--pink);border-radius:4px;transform:rotate(14deg);transform-origin:top}
+.arm u{position:absolute;bottom:2%;left:22%;width:18px;height:26px;border-radius:6px;background:var(--pink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.np h2{font:600 26px/1.15 Fredoka,sans-serif;margin:0;text-align:center;overflow-wrap:anywhere}
+.np p{margin:4px 0 0;text-align:center;color:var(--soft);font-weight:700}
+.np .st{font-size:14px;color:var(--pink);font-weight:800;margin-top:6px}
+.bar{margin:18px 0 4px;height:12px;border-radius:9px;background:var(--pink2);cursor:pointer;position:relative;touch-action:none}
+.bar div{height:100%;width:0;border-radius:9px;background:var(--pink)}
+.bar div::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--card);border:4px solid var(--pink);top:-4px;margin-left:-10px;left:var(--p,0%)}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:800;font-variant-numeric:tabular-nums}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0 10px}
+.ib{width:46px;height:46px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--soft);transition:transform .15s,background .15s}
+.ib:hover{background:var(--pink2);color:var(--ink)}.ib:active{transform:scale(.9)}
+.ib svg{width:22px;height:22px;fill:currentColor}
+.ib.on{color:var(--pink);background:var(--pink2)}
+.big{width:68px;height:68px;background:var(--pink);color:var(--onpink);box-shadow:0 6px 0 var(--pinkdk)}
+.big:hover{background:var(--pink);color:var(--onpink);transform:translateY(-2px)}.big svg{width:30px;height:30px}
+.vol{display:flex;align-items:center;gap:8px;color:var(--soft);width:min(170px,60%);margin:4px auto 0;font-size:14px;font-weight:800}
+.vol svg{width:20px;fill:currentColor;flex:none}
+input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
+</style>
+<section class="card player" id="player" aria-label="Now playing">
+ <div class="deck">
+  <div class="rec"><div class="label" id="label"></div></div>
+  <div class="arm" aria-hidden="true"><i></i><b></b><u></u></div>
+ </div>
+ <div class="np"><h2 id="npT">Pick a song ♪</h2><p id="npA">Tap any song in the list to start</p><p class="st" id="npS" aria-live="polite"></p></div>
+ <div class="bar" id="bar" role="slider" aria-label="Seek" tabindex="0"><div id="fill"></div></div>
+ <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+ <div class="ctrls">
+  <button class="ib" id="shuf" aria-label="Shuffle" title="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-2.3 3-1.3-1.7L13 6h4zM3 6h4l9 12h1v-3l4 4-4 4v-3h-2L6 8H3zm0 10h3l1.7-2.2 1.3 1.7L7 18H3z"/></svg></button>
+  <button class="ib" id="prev" aria-label="Previous song" title="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
+  <button class="ib big" id="play" aria-label="Play" title="Play / pause (space bar)"><svg viewBox="0 0 24 24" id="pIcon"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="ib" id="next" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+  <button class="ib" id="rep" aria-label="Repeat this song" title="Repeat this song" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+ </div>
+ <div class="vol"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" title="Volume"></div>
+</section>
+
+<style>
+.lib{padding:20px}
+.tools{display:grid;gap:12px;margin-bottom:14px}
+.search{position:relative}
+.search input{width:100%;height:50px;border-radius:25px;border:2px solid var(--line);background:var(--bg);padding:0 18px 0 46px;font-size:16px;font-weight:700}
+.search input::placeholder{color:var(--soft)}
+.search svg{position:absolute;left:16px;top:15px;width:20px;fill:var(--soft)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:24px;flex-wrap:wrap}
+.chip{border:0;background:transparent;border-radius:20px;padding:0 16px;height:38px;font-weight:800;color:var(--soft);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pink);color:var(--onpink);box-shadow:0 3px 0 var(--pinkdk)}
+.sort{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--soft);font-size:14px}
+.sort select{height:44px;border-radius:22px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-weight:800;font-size:15px;cursor:pointer}
+.list{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:28px 52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:18px;cursor:pointer;border:0;background:transparent;text-align:start;width:100%}
+.row:hover{background:var(--bg)}
+.row.cur{background:var(--pink);color:var(--onpink)}
+.row.cur .meta span,.row.cur .side,.row.cur .n{color:var(--onpink)}
+.n{color:var(--soft);font-weight:800;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+.cur .n{color:var(--pink)}
+.thumb{width:52px;height:52px;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.art{width:100%;height:100%;display:grid;place-items:center;font:600 22px Fredoka,sans-serif;color:#fff}
+.meta b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{display:block;font-size:14px;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{text-align:end;font-size:14px;color:var(--soft);font-weight:800;white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:13px;margin-bottom:3px;background:var(--pink2);color:var(--ink)}
+.pill.g{background:light-dark(#fbe1e4,#5a2630);color:light-dark(#9F1130,#ffb3bd)}
+.empty{text-align:center;padding:40px 10px;color:var(--soft);font-weight:800}
+.note{font-size:13px;color:var(--soft);margin:14px 4px 0;font-weight:700}
+@media(max-width:600px){.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;flex-wrap:nowrap}.chip{padding:0 6px;font-size:15px}}
+@media(max-width:520px){.row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.n{display:none}.thumb{width:44px;height:44px}.side .d{display:none}}
+</style>
+<section class="card lib" aria-label="Song library">
+ <div class="tools">
+  <label class="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 015.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1110 3zm0 2a5 5 0 100 10 5 5 0 000-10z"/></svg>
+   <input id="q" type="search" placeholder="Search songs, artists or #number…" aria-label="Search songs or artists" autocomplete="off"></label>
+  <div class="row2">
+   <div class="chips" role="group" aria-label="Filter">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="solo" aria-pressed="false">Solo</button>
+    <button class="chip" data-f="duet" aria-pressed="false">Duets</button>
+    <button class="chip" data-f="group" aria-pressed="false">Groups</button>
+   </div>
+   <label class="sort">Sort by
+    <select id="sort">
+     <option value="az">A → Z</option><option value="za">Z → A</option>
+     <option value="new">Newest first</option><option value="old">Oldest first</option>
+     <option value="artist">By artist</option>
+    </select></label>
+  </div>
+ </div>
+ <div class="list" id="list"></div>
+ <p class="note" id="note"></p>
+</section>
+
+</div></div>
+<style>
+.mini{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:none;grid-template-columns:48px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 8px 8px 10px;border-radius:22px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow)}
+.mini.show{display:grid}
+.mini .thumb{width:48px;height:48px}
+.mini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini span{display:block;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.mini .big{width:50px;height:50px;box-shadow:0 4px 0 var(--pinkdk)}.mini .big svg{width:24px;height:24px}
+.mini i{position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px;background:var(--pink);transform-origin:left;transform:scaleX(var(--p,0))}
+@media(min-width:861px){.mini.show{display:none}}
+body.has-mini .wrap{padding-bottom:110px}
+</style>
+<div class="mini" id="mini" aria-label="Mini player">
+ <span class="thumb" id="mArt"></span>
+ <div><b id="mT"></b><span id="mA"></span></div>
+ <button class="ib big" id="mPlay" aria-label="Play" title="Play / pause"><svg viewBox="0 0 24 24" id="mIcon"><path d="M8 5v14l11-7z"/></svg></button>
+ <button class="ib" id="mNext" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+ <i id="mBar"></i>
+</div>
+<audio id="au" preload="metadata" playsinline></audio>
+
+<script>
+{
+/* ======= SETTINGS — the only part you need to edit ======= */
+// Paste your Google Sheet's "Publish to web" CSV link between the quotes.
+// Songs are matched by "Song #": song 12 plays "song (12).mp3" from the Drive songs folder
+// If this is empty, the player reads songs.csv from the same folder instead.
+const SHEET_CSV_URL = "";
+const SONG_LIST = SHEET_CSV_URL || "songs.csv";
+// Each song's Google Drive file, by Song #. A "Drive file ID" column in the sheet overrides these.
+const DRIVE_IDS={"1":"1YvLy-TvcjpJ8QhpZ_u-EdHvZX7ZicdUS","2":"1n62Hq7nQDlbXptQzOJjCK82SUkM4zLSF","3":"1f618mUW2X1QsTqVcOQ1qfktuIJaqtUVB","4":"1B5W8EC3zqlYZ_9Hq63D_ufHzw4Z1nBv1","5":"1Nxv8QjNlUIRh85vnOA7KkW_h9cmjWjWU","6":"1JnaCQSgVuiqQRGCa-mjAtXMRjHwkxewO","7":"1STbjiqr4KVycGlvzDMO-qXsuCAalSsLX","8":"1OrVpRRHNNcMqon2_fuuBy6QVXhiDe7nq","9":"1Es28XxtpIfhNaxO-mj_l5hC4vO3_TC2f","10":"1m4-lXesorqprynxkyrC4YjYTkO05Habf","11":"10Tiz_dNd0viMvKrSgT6fO6ZJUxotK9tc","12":"1JhapWF757PAxJWSBaEDXMuxWL1wDmKuF","13":"1kP9UPNcxedZW-_l1WyRmzx6BgXemUght","14":"1DFugoz9YOyTGhdi6l2zOE39h6ZjNTYGI","15":"1q0ajhKPHSQ_ZBw2FT9kYrjXkLSIAPTE3","16":"1n81Di3qCzPGzhU4suyjLT5yiRHV4ss9p","17":"1syGrvLienUjF0be2aGEgead8O7FI8EWr","18":"1UuxD3S6wv6RtTa0gEGHOSItZGNao6rWs","19":"1OMq32mM7YyK2kPecp2ctMh-cQX5Tudsj","20":"1Vp2hJWYVesQnuMZA8yWkctPMjfDNuBW8","21":"1pD3F2RaHM0hcW-6MWt116IZHQ6E6q6QT","22":"1-Qp7HbM_iHkZ2T8A-koi-XpTfoD1y5m2","23":"1rQXRWY9fZyGRZJRfegdvwIULL8ENAJ3E","24":"1QsSU-DZ8lCizWp4H9hVp-LjkhVvU4QNp","25":"1qHsCRIebJ638fthhT4PbmbYLUq4aZTwL","26":"1K5i5btjkYnHOQ8lUQ5-hu2GiQPq0EE4D","27":"1WcwfDxo55Qq0PxO_80p6Cjzp0TRiHDI2","28":"1ogKd4xnz3N3o8JT-N4VTIJZ1HYYbtiRm","29":"1T0g51FbfCha0tuh1Zijf4Ao1kYsGEv5g","30":"1JS2QWhrIb06OeMoePeebDXMxa7RPlm0u","31":"1uakIuSTvc6ZnIetdaFrwE_gSgydhb-V0","32":"1q6jRfqRihN8ypEQSTwabCqOnoI492wvf","33":"1OGw6d3Mx5VKKQvGiW_-rLU2jVD6woozS","34":"1dItcNaPCPD0D3RrTJqov1hEM8pdOf1Yb","35":"1MyqP-_A3vH7lILaEnc64AwgyOaOF80d2","36":"1apLPKiFVzmnyqLpJLelSKcl3upbbU7MH","37":"15kMEJrGhZGq7_b7Yfv0fhlzzs66QLm0o","38":"1tdWYupKRBJx4G_o99WMTK4Oaow_swzr6","39":"1DE85VsaL72u5x1UiA5Pk8wCFQtzIhTFV","40":"1rGvk88VjRbwnA8jWqc_TqifYEXHhDLdn","41":"1DDNTGiynM000P7TDEY5EvFH1ENtbojsW","42":"1Pv9GiPLFZ9wN4zcdfXMWEBCNONuGXJOO","43":"1RqcLPu4klVqXGM2TaDYJQY733zsWuO8z","44":"1ya2LyeUE4JZRERZrXOA0FFjEeaw-32vl","45":"1mVz4UwXdhBu2g0MtM2CcgyDZJxzwSkB8","46":"1Q75WzoUX10YtTAPgQTFd8g2BEGP4sGYI","47":"1NXoMDxO7rEWwyOyxFRo82J_2OjyHJh_l","48":"1GkJXY8XhpHYqDiOXWUzAHq_fyEeQVRMb","49":"1QTWQqt8hXdHrJaLaWHGKwPxxgHHTCCNT","50":"176Bb2filEhIeftJ6l2GiM62_cNWMIxU1","51":"13Lkpo9Js4xGY_qr-iutuJ1CLDiZK38Ye","52":"1uIMM4xzmyZBWXPKKlkDiAmwFQNtEQU_T","53":"1OBtO9HJRrOHZqjgH8y92GpR7aS6jiSJi","54":"1WnvCDdqCm9qxVG23E0o_fk2u26_OH2X4","55":"1yHaia0rs-eyyxUXGGmcB4-qx7MKfdm2C","56":"1wDkJeAzf5alP71_D73zaogYcd95Kt-Ir","57":"1PD-6tWxuK3_Fc2LwJG_zLRGgA4AHBW8x","58":"1p1odwktoIV9ULXCYd1nH_9h-wPI-wlON","59":"14lnNjMUSJkVUeHsYrKIwRIQ1k4G6xuoT","60":"16XWFam-mrkawA5h3vIC5r5Wfqf2cToSq","61":"1krcX7WPdnNtPTWw_PhsK5puaGZPnRgg8","62":"10jfKr-SvjiIvTeTtZvLYf4vd-XMZOe2q","63":"1UMBvOGyFx41xF7CAVXjVCRekKYY5saAV","64":"1NtNBhBIQUT3Fz9-0Yf7L_LJt9FE_tYOf","65":"1-9zDpRLcwXeaXXdBfEny1ouGw_IcYkUz","66":"1w5md3kSly1LfGE_dw0wKl9bQL4sm2eOs","67":"14EHN4fVweFAjkdCIcTHZO3pGeOx_fhiB","68":"1s2xsBMz4W-9lKjGqubHkLHOdgnaJlR4t","69":"1QuN4oneUsW_HwNarnXiCZR3DaJmcaHj9","70":"1PGTI7ECy_1fwEYj22VTvy6pmgju_R_1W","71":"1Pn4R3yHcJ_HfVBB5i1IuNTdnDKYsitPn","72":"1pFvoAXLVmTymggRKpBpzN35id44fPOzm","73":"1GVoPAZyPf4meq4g9UypziMzIu8puoO0v","74":"14spgN5R8-AZTWHmP1rDR1ygdFPOn2JAm","75":"14lnG9Kh6O23QeK_jCPF_biiViZJHv1CH","76":"1E1zFN-hSjuYCJ_fgPC63gYaA3_P01wKr","77":"1L_AmcG6bdYz14GOsLysfhhSjd-p36Zxv","78":"1s8U6fK9d6VJlRMtz7xx6B0SmnIu7MYAU","79":"1WLCB191RuEs99r7_eYNLxIZZzyZSsD4T","80":"1jujDZOXVMgtvjvMjZLJlDctbun2huguf","81":"1d8Pv7P_DehN7eMV1qqjg-f71lvP0B-J4","82":"1fLq9IYAJPZFIdhZrX3k2nud1qe_0o7nm","83":"1kFpPUijzwaxf2VGbN-j_5IwqGIDP6kZ3","84":"1Hf5EcEb5pjC7ub1kJWdGJ87whuR8NclU","85":"1y5UgQyankCcpcieNUQUsSjNs2qWTbxU_","86":"1_U9Y5GeaPH8DVpe7b7frv437AAqfBTWJ","87":"1BmXMQu1G1Z7aNdqCFX0rEiiphqqIXnFN","88":"1steJdSaDDKOJVB2TAhFGXM2NSMd9j9HF","89":"1Y7aliBnu5eTbhi-AHsrx3oijqiggnBgH","90":"11rm2-epapK4y8J7khpfHiRGK7gJxL30E","91":"1Goxog9_nbXmDcK3XZLdx8sPtvJm5EuxS","92":"19VgpqouIbIQUKW8K8FxZgjUtV11baGYy","93":"1owwpR_-MeViRmI3q1L9VUKhIh7u5ghmr","94":"1ID1sMbHa9zvHAfTnxc0EcD6ss4iBj1KI","95":"1-e5EZGsKr8mOCx7RtHtlK7SRK1NqstEv","96":"1VxZJHTJVpdE8Tl-zLYf39CJtzO2_N9_e","97":"1_gTmTGsd6Q0P-mZAlfAbfpC9hWNkF8pV","98":"1OsZqMUYWlCatPqDxAJIniUm9Z_YyxId3","99":"1UgJtoxY38AbbWNuj7Ll86OSiAG-Af-El","100":"1B9atGYJdQVSIpkHlVNiPLn7eX6B6iEop","101":"1AgrwTp_o10t9m9NoqeqoSWlDFsch_ohs","102":"1Z7bZE2tBuK1dgQiOD9Zc9U2Ck5eCI4TD","103":"1jM3aRPEoGkM7u6KXt-5Mv32JJh-tkQoV","104":"1mn-8up9BU3un3X0GUhIxDCrsv1-KpTDG","105":"1Ii_uZx6cN_aHXNsz4G-9QhSZNfL6-Bfx","106":"1s-BesiPvCCfGFyWsdlguzCeP0Uxbsfzo","107":"1VK06oqGMge9Bq7cAAVYWOwF4Us8DuG2A","108":"1pxwzIhXIU2J7g3R7nSiUj1zMRxPmq4-x","109":"1Bin6268DIpLdYlzKfsDOHGQjj9CUnUMi","110":"1X4Bon3aGtYII3ZZdCqTEO-VFqpcxnu62","111":"13QyKsNVi7P0YHUCwwhTreAnsB5xtwHEP","112":"1dAJHn7L2pMtMJRyVPrAFytmiX21i-lhm","113":"1X9P9oPoLrrzJKCQuGB6fHvTD4SGRgaWM","114":"1bPKJk1wb0Pr4PTR-rjVUYQEJ_7eFxPEC","115":"1Uy3qu8MNYAIE1ylyFbGXO7OAJVmcJGNa","116":"1Brnw7rFK9SI0yBBfVMBL4jLnbkS-5Lv-","117":"12dggHlP7T577h5Q5zID-xPZZpNxBk_I9","118":"1tvns_b1-IJzY4MQU7JLUB_tpIbn5u6qV","119":"1GYYgM7FQ-d8yw4cWRFbFgC5ygdgFzFOf","120":"1mvEswMe4yNX0wMMJs-LI4qFVdAB6wGdY","121":"1j8FKapTehwkj3K7tMiDuAwSbczkt_eur","122":"11SzXhWAesM3Kq5pNYxUPoSzV2ij8Phqe","123":"1qkHJkvRUI8lGCAv6U7g-ObCgN4JxwftL","124":"1riIBcjCh_bwWNTGGeALGUpqBh4ZKB-7J","125":"1P3HS2BHoOcwdayNIpKTI3y8Aw_vDrNZn","126":"1rLq_Oe7OUFiHLJ-1RFK773pL-fnRCz6l","127":"1R0QDsoO9no_LG-6GJOxJrkV8J-I4ElFz","128":"1at89nrwAYOwwBmWHI7X13iUPHvWAcyjw","129":"1_aDT5GjC9WXmSozhSjsrrQS2Iyl3x2jB","130":"1PxiQENH1vsX7dy89p1Quoldq16ZsCxZw","131":"1b1vaOR-WH9y1-huHmsBwyYVCqrAsY4Ei","132":"1FzRyrIxAwXHohZlMI1rWHOSAQU2dYR97","133":"1VmdRs2gkhG82PYssq_6-PZ48yclF_0P9","134":"1qh2xz-WyVTyv-05Xff_akS0ofRph4dob","135":"10oAe-xTg0I4i7m-sVwlIJrUlE8TsAZEJ","136":"1TviEendv_-bwHxOyvakER0y6uwOg0v4M","137":"1LcQpQFgmb0EHuRZdtjXfq29Kh5FuDBXM","138":"1rjsy4dN76Iaw3TyGtcqbadeco9mijE-4","139":"1y9XTjfbp9uBGsDS9SClyQ0mxy9e64y9A","140":"1JfJ5Wl_jX5iltdFsj_dBSCLTuWRvEJjV","141":"1G-3RCaSOI14zDlfOQihATNolzuIxd2P0","142":"1AZNqZ3oeFX3Vxdtt3HBJC33ZNhI9syCb","143":"1VeTAYbzScwy0RfZk8CzOlQBKSZQuYunw","144":"1gP4dtCRvuh5jCL4Woc911y9XnL1sLkqH","145":"17Gn_zAWnV22VDZXL451QwcpAmRqskoc6","146":"1lbmvgG4LN69mYZFwt6PC6VrdaSaadLIt","147":"1eL5DFN3NVSmX9lm8Ts4saRGK_P4yc9ln","148":"1cCs_95wbU-aHbkNgkQV9hpWGIF7TPS48","149":"117jN-0TxQPHhkcGFNCScgOEc8XU6Gip6","150":"1wBWAHX_7gqc0xPd_my7mYj6ytc6LYoCv","151":"1Es-j5c5y9d-VWYZOofiDEanCkAU9vRNS","152":"1V3oUi9OiNKixwmspx3lh6fgOycuiUTLA","153":"1HhNG47hOTiEYBOfFouuth8__d0O8HAsm","154":"1phpllH-Df1OCkvlxvxebhIwPzzU32KTW","155":"1PP3yre4bFmPoHa-dy36NAVG6ASBTUvu3","156":"1y4lixRYnp_hSezOLPdbE3kvl9akmnkgW","157":"1OIYmC154L0UesmqLik5cETk5H_hNovmx","158":"135sdrsivg51fLEXKNokbQVTpWixW3NbO","159":"1KnqssPm17LToXsU6srSlkQ_FmGWGe2IS","160":"1LN-L9H6VhUALpxXb4vIGOW_RUiL6-DVv","161":"1r0cb2AiSANjWqSP-Gr3YsW_lzDhQJiIu","162":"15dG7Ji39gVITBCIFK1AuHjhj2uCcCzCB","163":"1CnT6NuxOP9e2kixhswR_XSvOQH5jbJxk","164":"1zu3oeDNSPg_-Z_wKOWa6uyF5nDODLKZS","165":"1qhdZ6W4_VFD3xbNjQha_TdYRIixqKwwo","166":"1E4sQwUdxTpS5gTHOTcppP4Wu1FH2XfFF","167":"1yWK68QCIpqv5JbfRhyY2evnAtoCyJl_d","168":"19Rxu2hWTR2d84RLKxi_Nam3pIFPnHqPI","169":"1OMtWtl7rcBOFGhRRWqqXHqYWSBtQPnYk","170":"1WYvuwpNjG9CMMKHxzGupZkGjeFN3Yaqg","171":"1p1IdHxu7Vgua5vimEimVMyPkP-YrnKJI","172":"1FigxBjjonWH10oUEma52-8A3QWkD8ko6","173":"1R2ciz_HmVjb9P9Z6MNlMnoS-BapI77mg","174":"1MEvMpUz1wuWrwVxSIfxzACfKRHGhvxZ7","175":"1vbnTMoApps0Hgmr6KkT-nBth2Xw6OlWq","176":"1xkHt5ciIx8nnbfYH9J_3Tvyh67AGHeUc","177":"13Tgvv4FJ3-ceQ-lKDuEmz3fhcL-6YlRS","178":"1ygOYd8rgmSG1TkU6Tkz9sVu1zafkx0mQ","179":"1Mxe6u_aH5_zUNWW0UtR_M2jR3SgmbTsP","180":"1s0oloO7c7k7rdcBwGialnWSNG9p8Mr_K","181":"1nqCsieIStkMsTZZ_US-m1vDOyZQ9BEKC","182":"1OBGGVWf0iELFEKLBJbXFuZhb_dXFhukg","183":"1ihEArAhLS68c-_j9b6fpHOWIobWW1d-7","184":"1rNHYyCGjJ1OpcsneoaCmdQwaGwVjzFdk","185":"1xYBEJWd0L6LOP3i3bzXxryjNGXPf4L5w","186":"13LqNGeMTxRACNu1h3aB11b_bYNiwAVZp","187":"1eURVYPRMTq73u5txKnCyr6Os0_AcPixg","188":"1Bz2sZ9gjVq2u07q0Q__O0mDxgldDodDY","189":"1lpVoT6kgomh8kQA0eJbxY46EedkajfnE","190":"1C42125iFp1A8d6kwIhkh8n8ZBy__LPCD","191":"1AZ-uhUCcQJgmu7-UtqNqlY1LKtKPa62f","192":"1tHnYXm8Lb1MmKLkaid0nh3jHxyPRZBZa","193":"1Blj9-K3yP2jDd4XB0c2rYElXY3gvRdxy","194":"1Aa-FB9pH_37OVubbJzBkPUZ6_7FcotxW","195":"1YEG2Nqzvg9Y9cLH9TFD1DoCZBGvNL9d9","196":"1O0O4XzOj7HaQigVS90jM_Zt15zWQkhcg","197":"1oXqKDVVaCPpmWS1r04S8vVr_KjNWe1Bo","198":"1-1n4JPWFF1chEtw63h7Kx-XOy7SnJw7x","199":"1ocPctByDomADVd0BQKG39DZXKp0Traw0","200":"1lT1hD4zDx3oOcf1-EOHr5d9ZaFsWs1J8","201":"1zY93Aqi0-dZhgPx1J3oEABtZhpdoDTQK","202":"1fKHfnjNbqby9pHeWZS_dTix6HbGDYthp","203":"1NTm2qd3ok_cxMyXY5VuN-JPKDS5nYvj3","204":"1O_otHH774UgQX5cBT9bTz-rqlbNQ5lZk","205":"127ysoV_CgZSqqbraWmBFBeV8P3MDcEp5","206":"1kuraLd9xsoWbMgZDc9VD05X4B25wCtIq","207":"1mJByCa7rO23QSi4qkAqEHahPub34xCCo","208":"17wTv5ThkRSEubktzlKCxXN33_EhJxQxs","209":"10OX4MfkWq2GurouFCLfGAw8GmveskI57","210":"1kQb1j8LAXS9ocQdfvM3GvVEeM2-ek61U","211":"1U1EFfGnINNzRFiHEI2olM7sPO70BPH_L","212":"1rwIAuBEDwEfu-rLJp7LL_snDS1A8PRad","213":"1Hb7QODM4O0m5GE2FFi3C5-jCQ49CFzR_","214":"1KFzgmh7CCUY-uEdd9NDCuCXshkBE4vXv","215":"1ud1N-OhVMX1BtouSliCBS5xptLa7qXq1","216":"1gfE2gwQAgYD1ln69knMUDO-25Gd1NTGw","217":"1_BejaRYasAn3J48xp3uOzzuK1sYC6yGQ"};
+
+/* ========================================================= */
+
+const DEMO = [
+ {title:"Strawberry Starlight",artist:"Kaya Nishikino",type:"solo",date:"2024-03-14"},
+ {title:"Midnight Mochi",artist:"Kaya Nishikino & Rin",type:"duet",date:"2024-08-02"},
+ {title:"Petal Parade",artist:"Kaya Nishikino",type:"solo",date:"2023-11-20"},
+ {title:"Cloud Nine Cafe",artist:"Kaya Nishikino, Mio & Haru",type:"collab",date:"2025-02-10"},
+ {title:"Bubblegum Sky",artist:"Kaya Nishikino",type:"solo",date:"2025-06-21"},
+ {title:"Lantern Letters",artist:"Kaya Nishikino & Sora",type:"duet",date:"2023-05-05"},
+ {title:"Sugar Rush Hour",artist:"Kaya Nishikino",type:"solo",date:"2026-01-30"}
+];
+
+const $=id=>document.getElementById(id), au=$('au');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let songs=[],view=[],cur=-1,filt=['all','solo','duet','group'].includes(store.get('km-f','all'))?store.get('km-f','all'):'all',shuffle=false,repeat=false,demo=false;
+
+// Turn a Google Drive share link into a link the browser can play / show
+const driveId=u=>(u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/)||[])[1];
+const audioUrl=u=>{u=(u||'').trim();const id=driveId(u);return id&&/google\.com/.test(u)?`https://drive.google.com/uc?export=download&id=${id}`:u};
+const imgUrl=u=>{u=(u||'').trim();const id=driveId(u);return id&&/google\.com/.test(u)?`https://lh3.googleusercontent.com/d/${id}`:u};
+
+function parseCSV(t){const rows=[];let r=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){r.push(f);f=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+ if(f||r.length){r.push(f);rows.push(r)}
+ const h=rows.shift().map(x=>x.trim().toLowerCase().replace(/\s+/g,'_'));
+ return rows.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])))}
+
+const isGroup=s=>/duet|collab|group/i.test(s.type||'');
+const kind=s=>/duet/i.test(s.type||'')?'duet':isGroup(s)?'group':'solo';
+const parseDate=d=>{const m=String(d||'').match(/(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/);const x=m?new Date(+m[1],m[2]-1,+(m[3]||1)):d?new Date(d):null;return x&&!isNaN(x)?x:null};
+const fmtDate=d=>!d?'':d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+const fmt=s=>!isFinite(s)?'0:00':`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const hue=s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
+const art=s=>`<div class="art" style="background:linear-gradient(135deg,hsl(${hue(s.title)} 85% 72%),hsl(${(hue(s.title)+50)%360} 80% 62%))">${esc([...s.title][0]||'♪')}</div>`;
+const cover=s=>s.cover?`<img src="${esc(imgUrl(s.cover))}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art',textContent:'♪',style:'background:var(--pink)'}))">`:art(s);
+
+function render(){
+ const q=$('q').value.trim().toLowerCase(), sort=$('sort').value;
+ view=songs.filter(s=>(filt=='all'||kind(s)==filt)&&(!q||(s.title+' '+s.artist+' #'+(s.num||'')).toLowerCase().includes(q)));
+ const by={az:(a,b)=>a.title.localeCompare(b.title),za:(a,b)=>b.title.localeCompare(a.title),
+  new:(a,b)=>(!a.d)-(!b.d)||(b.d-a.d)||a.title.localeCompare(b.title),old:(a,b)=>(!a.d)-(!b.d)||(a.d-b.d)||a.title.localeCompare(b.title),
+  artist:(a,b)=>a.artist.localeCompare(b.artist)||a.title.localeCompare(b.title)}[sort];
+ view.sort(by);
+ $('list').innerHTML=view.length?view.map((s,i)=>`<button class="row${songs.indexOf(s)==cur?' cur':''}" data-i="${songs.indexOf(s)}">
+  <span class="n">${songs.indexOf(s)==cur&&!au.paused?'♪':i+1}</span><span class="thumb">${cover(s)}</span>
+  <span class="meta"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></span>
+  <span class="side"><span class="pill${isGroup(s)?' g':''}">${isGroup(s)?(/duet/i.test(s.type)?'Duet':/group/i.test(s.type)?'Group':'Collab'):'Solo'}</span><br><span class="d">${esc(fmtDate(s.d))}</span></span></button>`).join('')
+  :`<div class="empty">No songs match “${esc(q)}”.<br>Try a different word, or tap All.</div>`;
+}
+
+// Demo tunes: tiny melodies made right in the browser so the preview can play
+function demoTune(seed){const sr=22050,len=14,n=sr*len,data=new Int16Array(n),scale=[0,2,4,7,9,12,14,16];
+ let h=hue(seed)+1;const rnd=()=>(h=(h*9301+49297)%233280)/233280,root=220*2**((h%5)/12);
+ const notes=Array.from({length:56},()=>scale[Math.floor(rnd()*scale.length)]),step=sr*len/56;
+ for(let i=0;i<n;i++){const k=Math.floor(i/step),t=(i%step)/sr,f=root*2**(notes[k]/12),env=Math.exp(-t*5);
+  const bass=root/2*2**(notes[k-(k%4)]/12);
+  data[i]=(Math.sin(2*Math.PI*f*i/sr)*.35*env+Math.sin(2*Math.PI*f*2*i/sr)*.08*env+Math.sin(2*Math.PI*bass*i/sr)*.18)*32767*Math.min(1,(n-i)/sr)}
+ const b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ new Int16Array(b,44).set(data);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+
+function load(i,autoplay=true){
+ const s=songs[i];if(!s)return;cur=i;
+ if(!s.src&&demo)s.src=demoTune(s.title);
+ if(!s.src){$('npT').textContent=s.title;$('npA').textContent=s.artist;$('npS').textContent='No audio file for this song yet';render();return}
+ au.src=s.src;$('npT').textContent=s.title;$('npA').textContent=s.artist;$('label').innerHTML=cover(s);
+ document.title=`♪ ${s.title} — Kaya's Music`;
+ if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:s.cover?[{src:new URL(imgUrl(s.cover),location.href).href,sizes:'512x512'}]:[]})}catch{}
+ if(autoplay)au.play().catch(()=>{});render();status();
+}
+function step(dir){
+ if(!view.length)return;
+ if(shuffle){let j;do{j=view[Math.floor(Math.random()*view.length)]}while(view.length>1&&songs.indexOf(j)==cur);return load(songs.indexOf(j))}
+ const p=view.findIndex(s=>songs.indexOf(s)==cur);
+ load(songs.indexOf(view[(p+dir+view.length)%view.length]));
+}
+function toggle(){if(cur<0)return step(1);au.paused?au.play().catch(()=>{}):au.pause()}
+
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i;i==cur&&au.src?toggle():load(i)});
+$('q').addEventListener('input',render);
+$('sort').addEventListener('change',()=>{store.set('km-s',$('sort').value);render()});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filt=c.dataset.f;store.set('km-f',filt);
+ document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x==c));render()}));
+$('play').onclick=toggle;$('next').onclick=()=>step(1);$('prev').onclick=()=>au.currentTime>3?au.currentTime=0:step(-1);
+$('shuf').onclick=()=>{shuffle=!shuffle;$('shuf').classList.toggle('on',shuffle);$('shuf').setAttribute('aria-pressed',shuffle)};
+$('rep').onclick=()=>{repeat=!repeat;$('rep').classList.toggle('on',repeat);$('rep').setAttribute('aria-pressed',repeat)};
+$('vol').oninput=e=>{au.volume=+e.target.value;store.set('km-v',e.target.value)};
+const setP=e=>{const r=$('bar').getBoundingClientRect();if(au.duration)au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration};
+$('bar').addEventListener('pointerdown',e=>{setP(e);$('bar').setPointerCapture(e.pointerId);$('bar').onpointermove=setP});
+$('bar').addEventListener('pointerup',()=>$('bar').onpointermove=null);
+$('bar').addEventListener('keydown',e=>{if(e.key=='ArrowRight')au.currentTime+=5;if(e.key=='ArrowLeft')au.currentTime-=5});
+au.addEventListener('timeupdate',()=>{const p=au.duration?au.currentTime/au.duration*100:0;$('fill').style.width=p+'%';$('fill').style.setProperty('--p',p+'%');$('cur').textContent=fmt(au.currentTime);$('mBar').style.setProperty('--p',p/100)});
+au.addEventListener('loadedmetadata',()=>$('dur').textContent=fmt(au.duration));
+au.addEventListener('play',()=>{$('player').classList.add('playing');$('pIcon').innerHTML='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';$('play').setAttribute('aria-label','Pause');render();status()});
+au.addEventListener('pause',()=>{$('player').classList.remove('playing');$('pIcon').innerHTML='<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label','Play');render();status()});
+au.addEventListener('ended',()=>repeat?(au.currentTime=0,au.play()):step(1));
+au.addEventListener('error',()=>{if(au.src)$('npS').textContent="This song couldn't load. Check it's shared as 'anyone with the link' in Drive."});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code=='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}});
+
+
+// ---- mini player on phones, shown once the big player scrolls out of view
+let playerVisible=true;
+new IntersectionObserver(es=>{playerVisible=es[0].isIntersecting;syncMini()}).observe($('player'));
+function syncMini(){const on=cur>=0&&!playerVisible;$('mini').classList.toggle('show',on);document.body.classList.toggle('has-mini',cur>=0)}
+$('mPlay').onclick=toggle;$('mNext').onclick=()=>step(1);
+$('mini').addEventListener('click',e=>{if(!e.target.closest('button'))$('player').scrollIntoView({behavior:'smooth',block:'start'})});
+function status(){const s=songs[cur];if(!s)return;
+ const pos=view.findIndex(x=>songs.indexOf(x)==cur);
+ $('npS').textContent=(au.paused?'Paused':'Now playing')+(pos>=0?` · ${pos+1} of ${view.length}`:'');
+ $('mT').textContent=s.title;$('mA').textContent=s.artist;$('mArt').innerHTML=cover(s);
+ const icon=au.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';$('mIcon').innerHTML=icon;$('mPlay').setAttribute('aria-label',au.paused?'Play':'Pause');syncMini()}
+au.addEventListener('waiting',()=>{$('npS').textContent='Loading…'});
+au.addEventListener('playing',status);
+
+// ---- lock screen / headphone controls, so music keeps going with the screen off
+const ms=navigator.mediaSession;
+function pos(){try{if(ms&&au.duration&&isFinite(au.duration))ms.setPositionState({duration:au.duration,playbackRate:au.playbackRate,position:Math.min(au.currentTime,au.duration)})}catch{}}
+if(ms){const on=(a,f)=>{try{ms.setActionHandler(a,f)}catch{}};
+ on('play',()=>au.play().catch(()=>{}));on('pause',()=>au.pause());on('nexttrack',()=>step(1));on('previoustrack',()=>au.currentTime>3?au.currentTime=0:step(-1));
+ on('seekto',d=>{au.currentTime=d.seekTime;pos()});on('seekbackward',d=>{au.currentTime-= d.seekOffset||10;pos()});on('seekforward',d=>{au.currentTime+=d.seekOffset||10;pos()});
+ au.addEventListener('play',()=>{ms.playbackState='playing';pos()});au.addEventListener('pause',()=>{ms.playbackState='paused'});
+ au.addEventListener('loadedmetadata',pos);au.addEventListener('seeked',pos)}
+
+
+// ---- floating notes background: drifts, moves away from the pointer, rises faster while music plays, bursts on tap
+{
+ const cv=$('sky'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const COLS=['#9F1130','#d75a6b','#b41e36','#FFFBF4','#e8a33c'],GLY=['♪','♫','♬','♩','✦','♥','•'];
+ let W=0,H=0,dpr=1,ps=[],mx=-999,my=-999,boost=0;
+ const mk=(x,y,burst)=>{const a=Math.random()*Math.PI*2,sp=burst?1+Math.random()*2:0;
+  return {x:x??Math.random()*W,y:y??Math.random()*H,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(burst?.8:0),
+   s:(burst?14:20)+Math.random()*(burst?10:30),g:GLY[Math.floor(Math.random()*GLY.length)],c:'#ffffff',
+   r:Math.random()*6.28,vr:(Math.random()-.5)*.02,ph:Math.random()*6.28,a:burst?.6:.2+Math.random()*.7,life:burst?.6:-1}};
+ function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const want=Math.round(Math.min(55,Math.max(14,W*H/20000)));ps=ps.filter(q=>q.life>0).concat(Array.from({length:want},()=>mk()))}
+ size();addEventListener('resize',size);
+ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+ addEventListener('pointerleave',()=>{mx=my=-999});
+ document.addEventListener('pointerdown',e=>{if(e.target.closest('.card,.mini,button,input,select,a'))return;
+  for(let i=0;i<6;i++)ps.push(mk(e.clientX,e.clientY,true))});
+ function frame(t){
+  boost+=((au.paused?0:1)-boost)*.03;
+  cx.clearRect(0,0,W,H);cx.textAlign='center';cx.textBaseline='middle';
+  for(const q of ps){
+   const dx=q.x-mx,dy=q.y-my,d2=dx*dx+dy*dy;
+   if(d2<16000){const f=(16000-d2)/16000*.9,d=Math.sqrt(d2)||1;q.vx+=dx/d*f;q.vy+=dy/d*f}
+   if(q.life<0){q.vx+=Math.sin(t/1400+q.ph)*.012;q.vy+=(-.012-boost*.05-q.vy*.02)}
+   else{q.vy+=.03;q.life-=.01}
+   q.vx*=.96;q.vy*=.97;q.x+=q.vx;q.y+=q.vy;q.r+=q.vr+boost*q.vr*2;
+   if(q.life<0){if(q.y<-30){q.y=H+30;q.x=Math.random()*W}if(q.y>H+40)q.y=-30;if(q.x<-30)q.x=W+30;if(q.x>W+30)q.x=-30}
+   const pulse=1+boost*.18*Math.sin(t/260+q.ph);
+   cx.globalAlpha=q.life<0?q.a*(.85+boost*.4):Math.max(0,q.life);cx.fillStyle=q.c;
+   cx.save();cx.shadowColor=q.c=='#ffffff'?'rgba(197,108,7,.35)':'transparent';cx.shadowBlur=q.c=='#ffffff'?6:0;cx.translate(q.x,q.y);cx.rotate(q.r);cx.font=`700 ${q.s*pulse}px Nunito,system-ui,sans-serif`;cx.fillText(q.g,0,0);cx.restore();
+  }
+  ps=ps.filter(q=>q.life<0||q.life>0);cx.globalAlpha=1;
+  if(!calm)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+
+function ready(list){
+ songs=list.map(s=>{
+  const num=(s['song_#']||s.song||s.number||'').replace(/\D/g,'');
+  const artist=s.artist||'Kaya Nishikino';
+  return {num,title:s.title||(num?`Song ${num}`:''),artist,
+   type:(s.type||(/ x /i.test(artist)?'duet':artist!='Kaya Nishikino'?'group':'solo')).toLowerCase(),
+   d:parseDate(s.release_date||s.date),src:(()=>{const id=(s.drive_file_id||DRIVE_IDS[num]||'').trim();return id?`https://drive.google.com/uc?export=download&id=${id}`:audioUrl(s.audio||'')})(),cover:s.cover||s.cover_link||s.cover_art||''}
+ }).filter(s=>s.title);
+ $('sort').value=store.get('km-s','az');au.volume=+store.get('km-v',0.8);$('vol').value=au.volume;
+ document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==filt));
+ $('label').innerHTML='<div class="art" style="background:var(--pink)">♪</div>';
+ render();
+}
+fetch(SONG_LIST).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>ready(parseCSV(t)))
+ .catch(()=>{demo=true;$('note').textContent=`Couldn't find ${SONG_LIST}, so these are demo songs with made-up tunes.`;ready(DEMO.map(s=>({...s,release_date:s.date})))});
+}
+</script>
+</body>
+</html>
