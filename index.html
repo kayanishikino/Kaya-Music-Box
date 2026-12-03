@@ -82,8 +82,12 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 .arm b{position:absolute;right:calc(12% + 8px);top:14px;width:6px;height:80%;background:var(--pink);border-radius:4px;transform:rotate(14deg);transform-origin:top}
 .arm u{position:absolute;bottom:2%;left:22%;width:18px;height:26px;border-radius:6px;background:var(--pink)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.np h2{font:600 26px/1.2 Fredoka,sans-serif;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.np p{margin:4px 0 0;text-align:center;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np h2{font:600 26px/1.2 Fredoka,sans-serif;margin:0;text-align:center;white-space:nowrap;overflow:hidden}
+.np p{margin:4px 0 0;text-align:center;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden}
+.mq{display:inline-block}
+.mqon{text-align:left!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.mqon .mq{padding:0 14px;animation:mq var(--mqd,8s) ease-in-out infinite}
+@keyframes mq{0%,18%{transform:translateX(0)}50%,68%{transform:translateX(var(--mqx))}100%{transform:translateX(0)}}
 .np .st{font-size:14px;color:var(--pink);font-weight:800;margin-top:6px;display:flex;justify-content:center;align-items:center;gap:8px;min-height:20px}
 .eq{display:none;align-items:flex-end;gap:2px;height:14px}.eq i{width:3px;border-radius:2px;background:var(--pink);animation:eq .9s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
@@ -334,11 +338,20 @@ function demoTune(seed){const sr=22050,len=14,n=sr*len,data=new Int16Array(n),sc
  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  new Int16Array(b,44).set(data);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 
+
+// Long titles/artists glide sideways so the whole name can be read
+function setMarquee(el,text){
+ el.classList.remove('mqon');el.innerHTML='';const s=document.createElement('span');s.className='mq';s.textContent=text;el.appendChild(s);el.title=text;
+ requestAnimationFrame(()=>{const over=s.scrollWidth-el.clientWidth;if(over>2){el.classList.add('mqon');const o=s.scrollWidth-el.clientWidth;
+  el.style.setProperty('--mqx',`-${o}px`);el.style.setProperty('--mqd',`${Math.max(6,4+o/25).toFixed(1)}s`)}});
+}
+function refreshMarquees(){for(const id of ['npT','npA']){const el=$(id),s=el.querySelector('.mq');if(s)setMarquee(el,s.textContent)}}
+addEventListener('resize',()=>{clearTimeout(refreshMarquees.t);refreshMarquees.t=setTimeout(refreshMarquees,200)});
 function load(i,autoplay=true){
  const s=songs[i];if(!s)return;cur=i;
  s.try=0;s.failed=false;if(s.srcs&&s.srcs.length)s.src=s.srcs[0];else if(demo&&!s.src)s.src=demoTune(s.title);
- if(!s.src){$('npT').textContent=s.title;$('npA').textContent=s.artist;$('npS').textContent='No audio file for this song yet';render();return}
- au.src=s.src;$('npT').textContent=s.title;$('npT').title=s.title;$('npA').textContent=s.artist;$('label').innerHTML=s.cover?cover(s):'';
+ if(!s.src){setMarquee($('npT'),s.title);setMarquee($('npA'),s.artist);$('npS').textContent='No audio file for this song yet';render();return}
+ au.src=s.src;setMarquee($('npT'),s.title);setMarquee($('npA'),s.artist);$('label').innerHTML=s.cover?cover(s):'';
  document.title=`♪ ${s.title} · Kaya's Music Box`;
  if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:new URL(s.cover?imgUrl(s.cover):'img/kaya.jpg',location.href).href,sizes:'512x512',type:s.cover?undefined:'image/jpeg'}]})}catch{}
  if(autoplay)au.play().catch(()=>{});render();status();
