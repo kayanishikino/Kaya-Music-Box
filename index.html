@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kaya's Music Player</title>
+<title>Kaya's Music Box</title>
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon-64.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="theme-color" content="#FFD769">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -34,14 +37,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible
 <style>
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 48px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
-header h1{font:600 clamp(30px,4.6vw,46px)/1.05 Fredoka,sans-serif;margin:0;text-wrap:balance;color:var(--pink)}
+header{display:flex;align-items:center;gap:12px;margin:-6px 0 18px;flex-wrap:wrap}
+header h1{font:600 clamp(30px,4.6vw,46px)/1.05 Fredoka,sans-serif;margin:0;color:var(--pink);display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,16px);flex-wrap:wrap}
+header h1 img{display:block;width:clamp(190px,26vw,300px);height:auto;filter:drop-shadow(0 4px 0 #c56c0733);animation:bob 4s ease-in-out infinite}
+header h1 span{margin-bottom:.32em}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-1deg)}}
 header h1 span{color:#FFFBF4;text-shadow:0 2px 0 #c56c0766,0 0 16px #c56c0740;position:relative;white-space:nowrap}
 header h1 span::after{content:"✦";position:absolute;right:-.62em;top:-.32em;font-size:.48em;color:#FFFBF4;text-shadow:0 1px 0 #c56c0766;animation:twinkle 2.4s ease-in-out infinite}
 header h1 span::before{content:"";position:absolute;left:2%;right:2%;bottom:-.14em;height:.22em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 4q5-4 10 0t10 0 10 0 10 0' fill='none' stroke='%23FFFBF4' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center/1.1em 100%;filter:drop-shadow(0 1px 0 #c56c0766)}
 @keyframes twinkle{50%{transform:scale(.7) rotate(25deg);opacity:.7}}
 header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
-@media(max-width:600px){header h1{font-size:30px}}
+@media(max-width:600px){header h1{font-size:clamp(22px,7vw,30px);flex-wrap:nowrap}header h1 img{width:52vw;max-width:230px}header h1 span::after{right:-.5em}}
 .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{position:relative;background:var(--card);border-radius:28px;box-shadow:var(--shadow);border:2px solid var(--line)}
@@ -49,7 +55,7 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 </style>
 <div class="wrap">
 <header>
- <h1>Kaya's <span>Music Box</span></h1>
+ <h1><img src="img/logo.webp" alt="Kaya Melon Nishikino" width="900" height="464"><span>Music Box</span></h1>
 </header>
 <div class="grid">
 
@@ -277,8 +283,8 @@ function load(i,autoplay=true){
  s.try=0;s.failed=false;if(s.srcs&&s.srcs.length)s.src=s.srcs[0];else if(demo&&!s.src)s.src=demoTune(s.title);
  if(!s.src){$('npT').textContent=s.title;$('npA').textContent=s.artist;$('npS').textContent='No audio file for this song yet';render();return}
  au.src=s.src;$('npT').textContent=s.title;$('npA').textContent=s.artist;$('label').innerHTML=s.cover?cover(s):'';
- document.title=`♪ ${s.title} — Kaya's Music`;
- if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:s.cover?[{src:new URL(imgUrl(s.cover),location.href).href,sizes:'512x512'}]:[]})}catch{}
+ document.title=`♪ ${s.title} · Kaya's Music Box`;
+ if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:new URL(s.cover?imgUrl(s.cover):'img/artwork.png',location.href).href,sizes:'512x512',type:'image/png'}]})}catch{}
  if(autoplay)au.play().catch(()=>{});render();status();
 }
 function step(dir){
