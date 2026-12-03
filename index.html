@@ -135,6 +135,9 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
 <style>
 .lib{padding:20px;align-self:stretch;display:flex;flex-direction:column;min-height:0}
 .lib .list{flex:1 1 0;min-height:160px}
+.totop{position:absolute;right:30px;bottom:26px;z-index:2;width:46px;height:46px;border-radius:50%;border:3px solid #FFFBF4;background:var(--pink);color:#FFFBF4;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 var(--pinkdk),0 6px 14px #9F113040;opacity:0;transform:translateY(12px) scale(.8);pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.totop svg{width:22px;height:22px;fill:currentColor}
+.totop.show{opacity:1;transform:none;pointer-events:auto}.totop.show:hover{transform:translateY(-3px)}.totop:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--pinkdk)}
 @media(max-width:860px){.lib .list{flex:none;height:62vh;min-height:0}}
 .tools{display:grid;gap:12px;margin-bottom:14px}
 .search{position:relative}
@@ -241,6 +244,7 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
  </div>
  <div class="mixnote" id="mixNote"><span>✦ Showing today's mix</span><button type="button" id="mixExit">Show all</button></div>
  <div class="list" id="list"></div>
+ <button class="totop" id="toTop" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24"><path d="M12 5l7 7-1.6 1.6L13 9.2V19h-2V9.2l-4.4 4.4L5 12z"/></svg></button>
  <p class="note" id="note"></p>
 </section>
 
@@ -502,6 +506,12 @@ function countdown(){
 $('sPlay').onclick=()=>{const t=today[0];if(!t)return;const k=songs.indexOf(t);k==cur&&au.src?toggle():load(k)};
 $('mixPlay').onclick=()=>{filt='today';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));$('q').value='';render();if(today[0])load(songs.indexOf(today[0]))};
 $('mixExit').onclick=()=>{filt='all';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f=='all'));render()};
+
+
+// ---- Back to top button for the song list
+{const L=$('list'),B=$('toTop');
+ L.addEventListener('scroll',()=>B.classList.toggle('show',L.scrollTop>320),{passive:true});
+ B.onclick=()=>{L.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};}
 
 function ready(list){
  songs=list.map(s=>{
