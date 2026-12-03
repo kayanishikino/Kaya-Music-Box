@@ -134,7 +134,9 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
 .chip[aria-pressed=true]{background:var(--pink);color:var(--onpink);box-shadow:0 3px 0 var(--pinkdk)}
 .sort{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--soft);font-size:14px}
 .sort select{height:44px;border-radius:22px;border:2px solid var(--line);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23382D2D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/12px 8px;padding:0 42px 0 18px;font-weight:800;font-size:15px;cursor:pointer;-webkit-appearance:none;appearance:none}
-.list{display:grid;gap:4px}
+.list{display:grid;gap:4px;align-content:start;max-height:max(300px,calc(100vh - 530px));overflow-y:auto;overscroll-behavior:contain;padding-right:6px;margin-right:-6px;scrollbar-width:thin;scrollbar-color:#e9b9c3 transparent}
+.list::-webkit-scrollbar{width:8px}.list::-webkit-scrollbar-track{background:transparent}.list::-webkit-scrollbar-thumb{background:#e9b9c3;border-radius:8px}.list::-webkit-scrollbar-thumb:hover{background:var(--rose)}
+@media(max-width:860px){.list{max-height:62vh}}
 .row{display:flex;gap:14px;align-items:center;padding:8px 10px;border-radius:18px;cursor:pointer;border:0;background:transparent;text-align:start;width:100%}
 .row{transition:transform .2s ease,background .15s}.row:hover{background:var(--bg)}.row:hover .disc{transform:rotate(30deg);transition:transform .4s}
 .row.cur{background:var(--pink);color:var(--onpink)}
@@ -332,6 +334,7 @@ function load(i,autoplay=true){
  document.title=`♪ ${s.title} · Kaya's Music Box`;
  if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:new URL(s.cover?imgUrl(s.cover):'img/kaya.jpg',location.href).href,sizes:'512x512',type:s.cover?undefined:'image/jpeg'}]})}catch{}
  if(autoplay)au.play().catch(()=>{});render();status();
+ {const L=$('list'),r=L.querySelector('.row.cur');if(r){const t=r.offsetTop-L.offsetTop,b=t+r.offsetHeight;if(t<L.scrollTop)L.scrollTop=t-8;else if(b>L.scrollTop+L.clientHeight)L.scrollTop=b-L.clientHeight+8}}
 }
 function step(dir){
  if(!view.length)return;
