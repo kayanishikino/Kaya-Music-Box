@@ -85,8 +85,9 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 .np h2{font:600 26px/1.2 Fredoka,sans-serif;margin:0;text-align:center;white-space:nowrap;overflow:hidden}
 .np p{margin:4px 0 0;text-align:center;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden}
 .mq{display:inline-block}
-.mqon{text-align:left!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
-.mqon .mq{padding-left:14px;animation:mq var(--mqd,8s) linear infinite}
+.mqon{text-align:left!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7px,#000 calc(100% - 7px),transparent);mask-image:linear-gradient(90deg,transparent,#000 7px,#000 calc(100% - 7px),transparent)}
+.mqon .mq{padding-left:7px;animation:mq var(--mqd,8s) linear infinite;animation-play-state:paused}
+.player.playing .mqon .mq{animation-play-state:running}
 @keyframes mq{0%,14%{transform:translateX(0)}100%{transform:translateX(var(--mqx))}}
 .mq i{font-style:normal;display:inline-block;width:2.2em;text-align:center;opacity:.5}
 .np .st{font-size:14px;color:var(--pink);font-weight:800;margin-top:6px;display:flex;justify-content:center;align-items:center;gap:8px;min-height:20px}
