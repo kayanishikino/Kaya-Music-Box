@@ -51,7 +51,7 @@ header h1 span::before{content:"";position:absolute;left:2%;right:2%;bottom:-.14
 @keyframes twinkle{50%{transform:scale(.7) rotate(25deg);opacity:.7}}
 header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 @media(max-width:600px){header h1{font-size:30px}}
-.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:24px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,clamp(320px,calc(100vh - 470px),400px)) minmax(0,1fr);grid-template-rows:auto 1fr;gap:24px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
 .card{position:relative;background:var(--card);border-radius:28px;box-shadow:var(--shadow);border:2px solid var(--line)}
 .card::before{content:"";position:absolute;inset:7px;border-radius:22px;border:2px dashed #f1d7a0;pointer-events:none}
@@ -63,11 +63,11 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 <div class="grid">
 
 <style>
-.player{padding:24px;position:sticky;top:16px;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:max(620px,calc(100vh - 160px));align-self:stretch}
+.player{padding:24px;position:sticky;top:16px;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:max(620px,calc(100vh - 176px));align-self:stretch}
 .pbody{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:18px 6px 6px}
 .pbody .bar{margin-top:0}.pbody .ctrls,.pbody .vol{margin-top:0;margin-bottom:0}
 @media(max-width:860px){.player{position:static;grid-row:auto;min-height:0;display:block;align-self:start}}
-.deck{position:relative;aspect-ratio:1;width:100%;max-width:clamp(280px,calc(100vh - 500px),400px);margin:6px auto 0;flex:none;border-radius:24px;background:radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 11px 11px/22px 22px,var(--pink2);box-shadow:inset 0 -6px 0 #f0c24f;display:grid;place-items:center}
+.deck{position:relative;aspect-ratio:1;width:100%;margin:0;flex:none;border-radius:24px;background:radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 11px 11px/22px 22px,var(--pink2);box-shadow:inset 0 -6px 0 #f0c24f;display:grid;place-items:center}
 .rec{width:82%;aspect-ratio:1;border-radius:50%;position:relative;
  background:repeating-radial-gradient(circle,#2a1620 0 2px,#3a1f2c 2px 4px);box-shadow:0 8px 18px #0004,inset 0 0 0 3px #1a0c13;
  animation:spin 3.2s linear infinite;animation-play-state:paused}
@@ -82,8 +82,8 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 .arm b{position:absolute;right:calc(12% + 8px);top:14px;width:6px;height:80%;background:var(--pink);border-radius:4px;transform:rotate(14deg);transform-origin:top}
 .arm u{position:absolute;bottom:2%;left:22%;width:18px;height:26px;border-radius:6px;background:var(--pink)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.np h2{font:600 26px/1.15 Fredoka,sans-serif;margin:0;text-align:center;overflow-wrap:anywhere}
-.np p{margin:4px 0 0;text-align:center;color:var(--soft);font-weight:700}
+.np h2{font:600 26px/1.2 Fredoka,sans-serif;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np p{margin:4px 0 0;text-align:center;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np .st{font-size:14px;color:var(--pink);font-weight:800;margin-top:6px;display:flex;justify-content:center;align-items:center;gap:8px;min-height:20px}
 .eq{display:none;align-items:flex-end;gap:2px;height:14px}.eq i{width:3px;border-radius:2px;background:var(--pink);animation:eq .9s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
@@ -128,7 +128,7 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
 
 <style>
 .lib{padding:20px;align-self:stretch;display:flex;flex-direction:column;min-height:0}
-.lib .list{flex:1 1 0;min-height:220px}
+.lib .list{flex:1 1 0;min-height:160px}
 @media(max-width:860px){.lib .list{flex:none;height:62vh;min-height:0}}
 .tools{display:grid;gap:12px;margin-bottom:14px}
 .search{position:relative}
@@ -243,7 +243,7 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
 .mini .big{width:50px;height:50px;box-shadow:0 4px 0 var(--pinkdk)}.mini .big svg{width:24px;height:24px}
 .mini i{position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px;background:var(--pink);transform-origin:left;transform:scaleX(var(--p,0))}
 @media(min-width:861px){.mini.show{display:none}}
-body.has-mini .wrap{padding-bottom:110px}
+@media(max-width:860px){body.has-mini .wrap{padding-bottom:110px}}
 </style>
 <div class="mini" id="mini" aria-label="Mini player">
  <span class="thumb" id="mArt"></span>
@@ -338,7 +338,7 @@ function load(i,autoplay=true){
  const s=songs[i];if(!s)return;cur=i;
  s.try=0;s.failed=false;if(s.srcs&&s.srcs.length)s.src=s.srcs[0];else if(demo&&!s.src)s.src=demoTune(s.title);
  if(!s.src){$('npT').textContent=s.title;$('npA').textContent=s.artist;$('npS').textContent='No audio file for this song yet';render();return}
- au.src=s.src;$('npT').textContent=s.title;$('npA').textContent=s.artist;$('label').innerHTML=s.cover?cover(s):'';
+ au.src=s.src;$('npT').textContent=s.title;$('npT').title=s.title;$('npA').textContent=s.artist;$('label').innerHTML=s.cover?cover(s):'';
  document.title=`♪ ${s.title} · Kaya's Music Box`;
  if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:new URL(s.cover?imgUrl(s.cover):'img/kaya.jpg',location.href).href,sizes:'512x512',type:s.cover?undefined:'image/jpeg'}]})}catch{}
  if(autoplay)au.play().catch(()=>{});render();status();
