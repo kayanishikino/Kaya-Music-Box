@@ -31,7 +31,8 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none}
 html,body{max-width:100%;overflow-x:hidden}
-body{position:relative;touch-action:pan-y pinch-zoom}
+body{position:relative;width:100%;touch-action:pan-y pinch-zoom}
+.wrap{overflow-x:clip}
 .wrap,.grid,header{max-width:100%}
 header h1{max-width:100%}
 body{margin:0;background:radial-gradient(circle,#fffbf466 0 4px,transparent 4.5px) 0 0/44px 44px fixed,radial-gradient(circle,#fffbf466 0 4px,transparent 4.5px) 22px 22px/44px 44px fixed,#FFD769;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -71,7 +72,7 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 .player{overflow:hidden}
 .pbody{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:18px 6px 6px}
 .pbody .bar{margin-top:0}.pbody .ctrls,.pbody .vol{margin-top:0;margin-bottom:0}
-@media(max-width:860px){.player{position:static;grid-row:auto;min-height:0;display:block;align-self:start}}
+@media(max-width:860px){.player{position:relative;top:0;grid-row:auto;min-height:0;display:block;align-self:start}}
 .deck{position:relative;aspect-ratio:1;width:100%;margin:0;flex:none;border-radius:24px;background:radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#fff6 0 3px,transparent 3.5px) 11px 11px/22px 22px,var(--pink2);box-shadow:inset 0 -6px 0 #f0c24f;display:grid;place-items:center}
 .rec{width:82%;aspect-ratio:1;border-radius:50%;position:relative;
  background:repeating-radial-gradient(circle,#2a1620 0 2px,#3a1f2c 2px 4px);box-shadow:0 8px 18px #0004,inset 0 0 0 3px #1a0c13;
