@@ -99,11 +99,11 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 .bar div::after{content:"";position:absolute;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--pink);box-shadow:0 2px 4px #9F113040;top:50%;left:var(--p,0%);transform:translate(-50%,-50%)}
 .times{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:800;font-variant-numeric:tabular-nums}
 .ctrls{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0 10px}
-.ib{width:46px;height:46px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--soft);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .15s}
+.ib{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--soft);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .15s}
 .ib:hover{background:var(--pink2);color:var(--ink)}.ib:active{transform:scale(.9)}
 .ib svg{width:22px;height:22px;fill:currentColor}
 .ib.on{color:var(--pink);background:var(--pink2)}
-.big{width:68px;height:68px;background:var(--pink);color:var(--onpink);box-shadow:0 6px 0 var(--pinkdk)}
+.big{width:68px;height:68px;flex:none;background:var(--pink);color:var(--onpink);box-shadow:0 4px 0 var(--pinkdk)}
 .big:active{transform:translateY(4px) scale(.96)!important;box-shadow:0 2px 0 var(--pinkdk)}
 .big:hover{background:var(--pink);color:var(--onpink);transform:translateY(-2px)}.big svg{width:30px;height:30px}
 .vol{display:flex;align-items:center;gap:8px;color:var(--soft);width:min(170px,60%);margin:4px auto 0;font-size:14px;font-weight:800}
@@ -267,6 +267,11 @@ input[type=range]{flex:1;accent-color:var(--pink);height:28px;width:100%}
  <button class="ib" id="mNext" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
  <i id="mBar"></i>
 </div>
+<style>
+/* phone fit: placed last so it wins over the earlier desktop rules */
+@media(max-width:600px){.player{padding:16px}.deck{width:min(100%,max(210px,calc(100vh - 345px)),max(210px,calc(100svh - 345px)));margin:0 auto!important}.pbody{gap:6px;padding:10px 0 0}.np h2{font-size:22px}.np p{font-size:15px}.np .st{margin-top:2px}.ctrls{margin:2px 0}.ib{width:44px;height:44px}.ib.big{width:60px;height:60px}.big svg{width:26px;height:26px}}
+@media(hover:none){.ib:hover,.big:hover,.chip:hover,.mixbtn:hover,.sotd-play:hover,.totop.show:hover{transform:none}.ib:hover{background:transparent}.big:hover{background:var(--pink)}}
+</style>
 <audio id="au" preload="metadata" playsinline></audio>
 
 <script>
