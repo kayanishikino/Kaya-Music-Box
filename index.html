@@ -29,7 +29,11 @@
  --mint:light-dark(#b41e36,#FED76B);--line:light-dark(#f1dfb8,#4a3733);--shadow:light-dark(0 6px 24px #c56c0734,0 10px 30px #0007)}
 :root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none}
+html,body{max-width:100%;overflow-x:hidden}
+body{position:relative;touch-action:pan-y pinch-zoom}
+.wrap,.grid,header{max-width:100%}
+header h1{max-width:100%}
 body{margin:0;background:radial-gradient(circle,#fffbf466 0 4px,transparent 4.5px) 0 0/44px 44px fixed,radial-gradient(circle,#fffbf466 0 4px,transparent 4.5px) 22px 22px/44px 44px fixed,#FFD769;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
@@ -64,6 +68,7 @@ header p{margin:0;color:var(--soft);font-weight:700;flex-basis:100%}
 
 <style>
 .player{padding:24px;position:sticky;top:16px;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:max(620px,calc(100vh - 176px));align-self:stretch}
+.player{overflow:hidden}
 .pbody{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:18px 6px 6px}
 .pbody .bar{margin-top:0}.pbody .ctrls,.pbody .vol{margin-top:0;margin-bottom:0}
 @media(max-width:860px){.player{position:static;grid-row:auto;min-height:0;display:block;align-self:start}}
